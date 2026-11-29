@@ -10,7 +10,7 @@ docker compose exec -T app python -m berthclock.cli plan --summary
 docker compose exec -T app pytest -q
 ```
 
-运行 `docker compose exec -T app python -m berthclock.cli --help` 查看业务命令。按下方接口回读待办、预览和签发。
+运行 `docker compose exec -T app python -m berthclock.cli --help` 查看业务命令。按下方接口回读待办、预览和签发。滞期预览会随附当班备付额（`reserve`），也可单独运行 `python -m berthclock.cli reserve` 交给财务对账。
 
 ## 接口
 
@@ -20,6 +20,8 @@ docker compose exec -T app pytest -q
 | `GET /api/inbox` | 来源摘要、冲突隔离行和迟到排除统计 |
 | `POST /api/inbox/check` | 校验外部 CSV 文本，返回可接受和隔离数量 |
 | `GET /api/plan?budget=0` | 零额度演练，留置保留，合规单转候补 |
+| `GET /api/reserve` | 与滞期预览同一份当班备付额：各片区留款、费率依据、全港对账 |
+| `POST /api/settlements` | 提交已确认账单的票据，即时退出片区备付 |
 | `GET /api/tickets/{key}` | 业务读数、点时版本、模型估值和退回原因 |
 | `GET /api/model/backcheck` | 留出窗与历史中位数或正例率基线对照 |
 | `GET /api/plan.csv` | 导出全量去向 |

@@ -124,6 +124,32 @@ def test_operations_audit_routes_have_real_payloads(client, dispute_docket_desk)
     assert len(manifest_edition.json()['changes']) >= 1
 
 
+def test_shift_reserve_is_quoted_at_preview_and_reconciled(client):
+    plan = client.get('/api/plan').json()
+    reserve = plan['reserve']
+    assert sum(item['reserve'] for item in reserve['districts'].values()) == reserve['total']
+    assert reserve['reconciliation']['balanced'] is True
+    assert client.get('/api/reserve').json() == reserve
+    assert 'reserve' in client.get('/api/plan?budget=0').json()
+
+
+def test_confirmed_bill_leaves_the_reserve_over_http(client, dispute_docket_desk):
+    before = client.get('/api/reserve').json()
+    area = next(iter(sorted(before['districts'])))
+    key = next(key for key, row in dispute_docket_desk.active_reefer_tickets.items() if row.berth_circuit == area)
+    try:
+        response = client.post('/api/settlements', json={'tickets': [key]})
+        assert response.status_code == 200
+        after = response.json()
+        assert after['total'] < before['total']
+        assert after['districts'][area]['open_weight'] == before['districts'][area]['open_weight'] - dispute_docket_desk.active_reefer_tickets[key].fee_weight
+        assert client.get('/api/reserve').json() == after
+    finally:
+        dispute_docket_desk.reefer_ticket_settlements.discard(key)
+    assert client.post('/api/settlements', json={'tickets': ['missing']}).status_code == 422
+    assert client.post('/api/settlements', json={'tickets': []}).status_code == 422
+
+
 def test_native_evidence_survives_export_and_immutable_release(client):
     dispute_docket = client.get('/api/plan').json()
     rows = dispute_docket['plan']['rows']

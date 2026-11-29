@@ -14,6 +14,7 @@
 | M6 | 工位和容量分派 | dispute_queue | `src/berthclock/dispute_queue/service.py` `src/berthclock/dispute_queue/contracts.py` | `tests/test_dispute_queue.py` |
 | M7 | 渠道会计和历史效果回放 | reefer_cases | `src/berthclock/reefer_cases/service.py` `src/berthclock/reefer_cases/contracts.py` | `tests/test_reefer_cases.py` |
 | M8 | 签发事务、重试与归档 | berth_ledger | `src/berthclock/berth_ledger/service.py` `src/berthclock/berth_ledger/contracts.py` | `tests/test_berth_ledger.py` |
+| M9 | 当班备付额与片区留款对账 | reefer_cases | `src/berthclock/reefer_cases/reserve.py` | `tests/test_shift_reserve.py` |
 
 ## 边界复核
 
@@ -31,3 +32,9 @@
 | TRAP-19 | 裁决顺序随输入排序变化 | `src/berthclock/dispute_queue/service.py` | `tests/test_dispute_queue.py::test_trap_19_priority_is_order_independent` |
 | TRAP-23 | 隔离窗边界被重复归档 | `src/berthclock/release_clock/service.py` | `tests/test_release_clock.py::test_trap_23_embargo_membership_is_half_open` |
 | TRAP-26 | 旧版本覆盖签发 | `src/berthclock/berth_ledger/service.py` | `tests/test_berth_ledger.py::test_trap_26_stale_version_preserves_signed_document` |
+| TRAP-61 | 逐票留足压死周转金 | `src/berthclock/reefer_cases/reserve.py` | `tests/test_shift_reserve.py::test_district_reserve_is_shared_not_one_ledger_per_ticket` |
+| TRAP-62 | 全港单一费率漏掉同片区一起低估 | `src/berthclock/reefer_cases/reserve.py` | `tests/test_shift_reserve.py::test_district_rate_uses_worst_shift_not_ticket_average` |
+| TRAP-63 | 晚到账单混进费率表 | `src/berthclock/reefer_cases/reserve.py` | `tests/test_shift_reserve.py::test_late_bill_only_checks_the_forecast_and_never_moves_the_reserve` |
+| TRAP-64 | 样本不足时片区出现零备付 | `src/berthclock/reefer_cases/reserve.py` | `tests/test_shift_reserve.py::test_sparse_district_borrows_port_rate_and_keeps_a_floor` |
+| TRAP-65 | 片区留款与全港总额对不上 | `src/berthclock/reefer_cases/reserve.py` | `tests/test_shift_reserve.py::test_shift_reserve_district_totals_match_the_port_total` |
+| TRAP-66 | 账单确认后仍在备付 | `src/berthclock/reefer_cases/reserve.py` | `tests/test_shift_reserve.py::test_settled_tickets_leave_the_reserve` |

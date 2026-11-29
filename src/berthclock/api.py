@@ -26,6 +26,10 @@ class PublishRequest(BaseModel):
     operator: str = Field(min_length=1, max_length=40)
 
 
+class SettlementRequest(BaseModel):
+    tickets: list[str] = Field(min_length=1, max_length=150)
+
+
 def create_app(dispute_docket_desk=None, demurrage_register=None):
     dispute_docket_desk = dispute_docket_desk if dispute_docket_desk is not None else DisputeDocketDesk()
     demurrage_register = demurrage_register if demurrage_register is not None else DemurrageRegister(Path(os.environ.get('APP_STATE', '.state')) / 'registrar.sqlite3')
@@ -39,6 +43,17 @@ def create_app(dispute_docket_desk=None, demurrage_register=None):
     @app.get('/api/plan')
     def dispute_docket(budget: int = Query(DEFAULT_BUDGET, ge=0, le=150)):
         return {**dispute_docket_desk.preview_dispute_docket(budget), 'version': active_reefer_tickets(demurrage_register)}
+
+    @app.get('/api/reserve')
+    def shift_reserve():
+        return dispute_docket_desk.shift_reserve()
+
+    @app.post('/api/settlements')
+    def settle(request: SettlementRequest):
+        try:
+            return dispute_docket_desk.settle_reefer_tickets(request.tickets)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
 
     @app.get('/api/inbox')
     def inbox():
